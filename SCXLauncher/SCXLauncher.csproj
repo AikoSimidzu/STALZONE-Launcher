@@ -1,0 +1,100 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>Icon5.ico</ApplicationIcon>
+    <SignAssembly>False</SignAssembly>
+    <AssemblyName>SZLauncher</AssemblyName>
+    <AssemblyTitle>SZ Launcher</AssemblyTitle>
+    <Product>SZ Launcher</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms нужен только для NotifyIcon; глобальные using дают конфликт с WPF. -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Иконка окна и трея: у packed.exe процесс dotnet, и без своего ресурса панель задач
+         показала бы иконку muxer. -->
+    <Resource Include="Icon5.ico" />
+    <None Remove="Resources\arrow.png" />
+    <None Remove="Resources\customer-service.png" />
+    <None Remove="Resources\group.png" />
+    <None Remove="Resources\help.png" />
+    <None Remove="Resources\SCXTrailer.wmv" />
+    <None Remove="Resources\setting.png" />
+    <None Remove="Resources\user.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- csdl тянет нативные библиотеки всех платформ; Windows-лаунчеру нужен только win-x64. -->
+    <None Remove="runtimes\linux-*\**" />
+    <None Remove="runtimes\osx-*\**" />
+    <None Remove="runtimes\win-arm64\**" />
+    <Content Remove="runtimes\linux-*\**" />
+    <Content Remove="runtimes\osx-*\**" />
+    <Content Remove="runtimes\win-arm64\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\SCXTrailer.wmv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Пакет csdl кладёт нативные файлы всех платформ мимо Content/None, поэтому лишние
+       каталоги убираются уже из готового вывода. -->
+  <Target Name="TrimRuntimes" AfterTargets="Build">
+    <ItemGroup>
+      <TrimmedRuntime Include="$(OutDir)runtimes\linux-*\**;$(OutDir)runtimes\osx-*\**;$(OutDir)runtimes\win-arm64\**" />
+    </ItemGroup>
+    <Delete Files="@(TrimmedRuntime)" />
+    <RemoveDir Directories="$(OutDir)runtimes\linux-arm64;$(OutDir)runtimes\linux-x64;$(OutDir)runtimes\osx-arm64;$(OutDir)runtimes\osx-x64;$(OutDir)runtimes\win-arm64" />
+  </Target>
+
+  <ItemGroup>
+    <!-- Дебаг vault-ветки: файлы из vault\ лежат рядом с exe, и путь [VaultPath] работает
+         без обфускации. -->
+    <None Update="vault\auth\*.*" CopyToOutputDirectory="PreserveNewest" Link="auth\%(Filename)%(Extension)" />
+    <None Update="vault\auth.json" CopyToOutputDirectory="PreserveNewest" Link="auth.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <PackageReference Include="csdl" Version="1.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\arrow.png" />
+    <Resource Include="Resources\customer-service.png" />
+    <Resource Include="Resources\group.png" />
+    <Resource Include="Resources\help.png" />
+    <Resource Include="Resources\setting.png" />
+    <Resource Include="Resources\user.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>
+

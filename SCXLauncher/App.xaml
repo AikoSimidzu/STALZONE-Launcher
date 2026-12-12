@@ -1,0 +1,35 @@
+<Application x:Class="SCXLauncher.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SCXLauncher"
+             xmlns:viewModel="clr-namespace:SCXLauncher.MVVM.ViewModel"
+             xmlns:view="clr-namespace:SCXLauncher.Panels"
+             StartupUri="MainWindow.xaml">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <local:InverseBoolConverter x:Key="InverseBool"/>
+            <local:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+            <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility"/>
+            <local:NonEmptyToVisibilityConverter x:Key="NonEmptyToVisibility"/>
+
+            <DataTemplate DataType="{x:Type viewModel:LoginViewModel}">
+                <view:LoginForm/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModel:GameViewModel}">
+                <view:GameForm/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModel:SettingsViewModel}">
+                <view:SettingsForm/>
+            </DataTemplate>
+
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/Theme.xaml"/>
+                <ResourceDictionary Source="/Styles/buttons.xaml"/>
+                <ResourceDictionary Source="/Styles/Other.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

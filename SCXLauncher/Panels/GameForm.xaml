@@ -1,0 +1,454 @@
+<UserControl x:Class="SCXLauncher.Panels.GameForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:SCXLauncher.Panels"
+             mc:Ignorable="d"
+             d:DesignHeight="540" d:DesignWidth="960"
+             HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch"
+             FontFamily="{StaticResource Font.Ui}"
+             Foreground="{StaticResource Brush.Text}"
+             PreviewKeyDown="GameForm_PreviewKeyDown"
+             Loaded="UserControl_Loaded">
+
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="68" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Левая рейка: аккаунт сверху, сервисы снизу. -->
+        <Border Grid.Column="0"
+                Background="{StaticResource Brush.Rail}"
+                BorderBrush="{StaticResource Brush.LineSoft}"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="12,20,12,0">
+                    <Button Style="{StaticResource IconButton}"
+                            Click="Profile_Click"
+                            ToolTip="Профиль"
+                            AutomationProperties.Name="Профиль"
+                            Margin="0,0,0,6">
+                        <Image Source="/Resources/user.png"
+                               Width="20"
+                               Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconButton}"
+                            Click="Forum_Click"
+                            ToolTip="Форум"
+                            AutomationProperties.Name="Форум"
+                            Margin="0,0,0,6">
+                        <Image Source="/Resources/group.png"
+                               Width="20"
+                               Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconButton}"
+                            Click="Support_Click"
+                            ToolTip="Поддержка"
+                            AutomationProperties.Name="Поддержка">
+                        <Image Source="/Resources/customer-service.png"
+                               Width="20"
+                               Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Margin="12,0,12,112">
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding NewsCommand}"
+                            ToolTip="Новости"
+                            AutomationProperties.Name="Новости"
+                            Margin="0,0,0,6">
+                        <Path Width="20"
+                              Height="20"
+                              Stretch="Uniform"
+                              Fill="{StaticResource Brush.Text}"
+                              Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                    </Button>
+
+                    <Button x:Name="AboutButton"
+                            Style="{StaticResource IconButton}"
+                            Click="Question_Click"
+                            ToolTip="Об игре"
+                            AutomationProperties.Name="Об игре"
+                            Margin="0,0,0,6">
+                        <Image Source="/Resources/help.png"
+                               Width="20"
+                               Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding SettingsCommand}"
+                            ToolTip="Настройки"
+                            AutomationProperties.Name="Настройки"
+                            Margin="0,0,0,6">
+                        <Image Source="/Resources/setting.png"
+                               Width="20"
+                               Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconButton}"
+                            Click="Logout_Click"
+                            ToolTip="Выйти из аккаунта"
+                            AutomationProperties.Name="Выйти из аккаунта">
+                        <Path Width="20"
+                              Height="20"
+                              Stretch="Uniform"
+                              Fill="{StaticResource Brush.Text}"
+                              Data="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Аккаунт: чип раскрывает список, шеврон — подсказка о действии. -->
+        <Button x:Name="AccountChip"
+                Grid.Column="1"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="24,22,0,0"
+                Style="{StaticResource AccountChipButton}"
+                Command="{Binding ToggleAccountsCommand}"
+                AutomationProperties.Name="{Binding NickName, StringFormat='Аккаунт {0}, открыть список аккаунтов'}">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="34"
+                        Height="34"
+                        CornerRadius="17"
+                        Background="#1FFFFFFF"
+                        BorderBrush="{StaticResource Brush.LineSoft}"
+                        BorderThickness="1">
+                    <Image Source="/Resources/user.png"
+                           Width="18"
+                           Height="18"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border>
+
+                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding NickName}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.Text}"
+                               MaxWidth="380"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,2,0,0"
+                                Visibility="{Binding Online, Converter={StaticResource NonEmptyToVisibility}}">
+                        <Ellipse Width="6"
+                                 Height="6"
+                                 Fill="{StaticResource Brush.Success}"
+                                 VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Online}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                   MaxWidth="360"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="6,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Path Width="16"
+                      Height="16"
+                      Stretch="Uniform"
+                      Fill="{StaticResource Brush.TextSecondary}"
+                      VerticalAlignment="Center"
+                      Margin="10,0,0,0">
+                    <Path.Style>
+                        <Style TargetType="Path">
+                            <Setter Property="Data" Value="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAccountMenuOpen}" Value="True">
+                                    <Setter Property="Data" Value="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6 1.41 1.41z" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style>
+                </Path>
+            </StackPanel>
+        </Button>
+
+        <Popup x:Name="AccountsPopup"
+               PlacementTarget="{Binding ElementName=AccountChip}"
+               Placement="Custom"
+               HorizontalOffset="0"
+               VerticalOffset="0"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               PopupAnimation="Fade"
+               IsOpen="{Binding IsAccountMenuOpen, Mode=TwoWay}"
+               Opened="AccountsPopup_Opened"
+               Closed="AccountsPopup_Closed">
+            <Border Width="300"
+                    Background="{StaticResource Brush.About}"
+                    BorderBrush="{StaticResource Brush.LineStrong}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="6"
+                    PreviewKeyDown="AccountsPopup_PreviewKeyDown">
+                <StackPanel>
+                    <Button x:Name="AddAccountButton"
+                            Style="{StaticResource AccountRowButton}"
+                            Padding="10,0,12,0"
+                            Command="{Binding AddAccountCommand}"
+                            AutomationProperties.Name="Добавить аккаунт">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Width="20"
+                                  Height="20"
+                                  Stretch="Uniform"
+                                  Fill="{StaticResource Brush.Accent}"
+                                  Data="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            <TextBlock Text="Добавить аккаунт"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource Brush.Accent}"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Height="1"
+                            Background="{StaticResource Brush.LineSoft}"
+                            Margin="6,4" />
+
+                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Accounts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="44">
+                                        <Button Style="{StaticResource AccountRowButton}"
+                                                Command="{Binding DataContext.SwitchAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding Name, StringFormat=Переключиться на {0}}">
+                                            <TextBlock Text="{Binding Name}"
+                                                       MaxWidth="200"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                                        <Setter Property="FontWeight" Value="Normal" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Button>
+
+                                        <Border Width="2"
+                                                Height="18"
+                                                CornerRadius="1"
+                                                Background="{StaticResource Brush.Accent}"
+                                                HorizontalAlignment="Left"
+                                                Margin="5,0,0,0"
+                                                IsHitTestVisible="False"
+                                                Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibility}}" />
+
+                                        <Button Style="{StaticResource TrashButton}"
+                                                HorizontalAlignment="Right"
+                                                Command="{Binding DataContext.DeleteAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Удалить аккаунт"
+                                                AutomationProperties.Name="{Binding Name, StringFormat=Удалить аккаунт {0}}">
+                                            <Path Width="18"
+                                                  Height="18"
+                                                  Stretch="Uniform"
+                                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  Data="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- Об игре: тот же текст, что был в восьми подписях, но читаемым блоком. -->
+        <Border x:Name="AboutPanel"
+                Grid.Column="1"
+                Width="470"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="88,0,0,112"
+                Background="{StaticResource Brush.About}"
+                BorderBrush="{StaticResource Brush.LineSoft}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource Radius.Card}"
+                Padding="20,10,20,20"
+                Visibility="Collapsed"
+                Opacity="0">
+            <StackPanel>
+                <Grid>
+                    <TextBlock Text="Об игре"
+                               Style="{StaticResource Text.Subtitle}"
+                               VerticalAlignment="Center" />
+                    <Button x:Name="AboutCloseButton"
+                            Content="Закрыть"
+                            Style="{StaticResource LinkButton}"
+                            HorizontalAlignment="Right"
+                            Click="CloseAbout_Click" />
+                </Grid>
+
+                <TextBlock Style="{StaticResource Text.BodySecondary}"
+                           TextWrapping="Wrap"
+                           LineHeight="20"
+                           LineStackingStrategy="BlockLineHeight"
+                           Margin="0,4,0,0"
+                           Text="Stalzone — MMO FPS об альтернативной истории Чернобыльской зоны отчуждения. Многие приходят в Зону, но далеко не каждый возвращается обратно." />
+
+                <TextBlock Style="{StaticResource Text.BodySecondary}"
+                           TextWrapping="Wrap"
+                           LineHeight="20"
+                           LineStackingStrategy="BlockLineHeight"
+                           Margin="0,10,0,0"
+                           Text="Опасные мутанты, уникальные артефакты, непроходимые катакомбы, кишащие аномалиями, и конечно же другие авантюристы, желающие разгадать загадки Зоны." />
+
+                <TextBlock Style="{StaticResource Text.BodySecondary}"
+                           TextWrapping="Wrap"
+                           LineHeight="20"
+                           LineStackingStrategy="BlockLineHeight"
+                           Margin="0,10,0,0"
+                           Text="Не каждый идущий осилит путь в одиночку. Объединяйтесь в группировки, находите друзей, бросайте вызов соперникам. Зона ждёт. Всё в твоих руках, Сталкер!" />
+            </StackPanel>
+        </Border>
+
+        <!-- Новости: область под чипом аккаунта. Слева список, справа читалка;
+             это не отдельный экран и не замена игрового вида.
+             Фон панели прозрачный: под списком видно промо-ролик. -->
+        <Grid Grid.Column="1"
+              Panel.ZIndex="60"
+              Visibility="{Binding IsNewsOpen, Converter={StaticResource BoolToVisibility}}">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Margin" Value="0,88,0,104" />
+                    <Style.Triggers>
+                        <!-- Развёрнутая новость читается до самого низа: полка запуска уезжает. -->
+                        <DataTrigger Binding="{Binding News.IsExpanded}" Value="True">
+                            <Setter Property="Margin" Value="0,88,0,0" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Border Background="Transparent"
+                    DataContext="{Binding News}">
+                <local:NewsPanel />
+            </Border>
+        </Grid>
+
+        <!-- Нижняя панель: статус и главное действие всегда на одном месте.
+             В развёрнутой новости убирается — читалка занимает низ окна. -->
+        <Border Grid.ColumnSpan="2"
+                VerticalAlignment="Bottom"
+                Height="92"
+                Background="{StaticResource Brush.Bar}"
+                BorderBrush="{StaticResource Brush.LineSoft}"
+                BorderThickness="0,1,0,0"
+                Visibility="{Binding News.IsExpanded, Converter={StaticResource InverseBoolToVisibility}}">
+            <Grid Margin="92,0,28,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                    <TextBlock Text="{Binding Status}"
+                               Style="{StaticResource Text.Status}"
+                               FontSize="12.5"
+                               ToolTip="{Binding Status}"
+                               AutomationProperties.LiveSetting="Polite" />
+
+                    <!-- Место под прогресс держим всегда: панель не должна прыгать. -->
+                    <Grid Height="6" Width="360" HorizontalAlignment="Left" Margin="0,10,0,0">
+                        <ProgressBar Value="{Binding Progress, Mode=OneWay}"
+                                     Visibility="{Binding IsProgressVisible, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <!-- Файловые действия: только иконки, фон прозрачный. -->
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding VerifyFilesCommand}"
+                            IsEnabled="{Binding CanFileActions}"
+                            Margin="0,0,4,0"
+                            ToolTip="Проверить файлы"
+                            AutomationProperties.Name="Проверить файлы">
+                        <Path Width="20"
+                              Height="20"
+                              Stretch="Uniform"
+                              Fill="{StaticResource Brush.Text}"
+                              Data="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding OpenFolderCommand}"
+                            IsEnabled="{Binding CanOpenFolder}"
+                            Margin="0,0,4,0"
+                            ToolTip="Открыть папку с игрой"
+                            AutomationProperties.Name="Открыть папку с игрой">
+                        <Path Width="20"
+                              Height="20"
+                              Stretch="Uniform"
+                              Fill="{StaticResource Brush.Text}"
+                              Data="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding DeleteGameCommand}"
+                            IsEnabled="{Binding CanFileActions}"
+                            Margin="0,0,12,0"
+                            ToolTip="Удалить клиент"
+                            AutomationProperties.Name="Удалить клиент">
+                        <Path Width="20"
+                              Height="20"
+                              Stretch="Uniform"
+                              Fill="{StaticResource Brush.Error}"
+                              Data="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                    </Button>
+
+                    <Button Content="Повторить"
+                            Style="{StaticResource SecondaryButton}"
+                            Width="104"
+                            Margin="0,0,12,0"
+                            Command="{Binding CheckUpdatesCommand}"
+                            Visibility="{Binding CanRetry, Converter={StaticResource BoolToVisibility}}" />
+
+                    <Button Content="Отменить"
+                            Style="{StaticResource SecondaryButton}"
+                            Width="104"
+                            Margin="0,0,12,0"
+                            Command="{Binding CancelDownloadCommand}"
+                            Visibility="{Binding IsProgressVisible, Converter={StaticResource BoolToVisibility}}" />
+
+                    <Button Content="{Binding PlayButton}"
+                            Style="{StaticResource PrimaryButton}"
+                            Width="232"
+                            Height="52"
+                            FontSize="17"
+                            Click="PlayOrDownload_Click"
+                            IsEnabled="{Binding CanPlay}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

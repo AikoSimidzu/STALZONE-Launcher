@@ -1,0 +1,139 @@
+<UserControl x:Class="SCXLauncher.Panels.LoginForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:SCXLauncher.Panels"
+             mc:Ignorable="d"
+             d:DesignHeight="540" d:DesignWidth="960"
+             HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch"
+             FontFamily="{StaticResource Font.Ui}"
+             Foreground="{StaticResource Brush.Text}">
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <!-- Логотип держим отдельно от формы: это подпись продукта, а не поле. -->
+        <!-- Векторный логотип STALZONE (viewBox 0 0 1011 213): без растра и без зависимости от DPI. -->
+        <Viewbox Height="34"
+                 HorizontalAlignment="Left"
+                 VerticalAlignment="Top"
+                 Margin="56,34,0,0"
+                 AutomationProperties.Name="STALZONE">
+            <Canvas Width="1011" Height="213">
+                <Path Fill="{StaticResource Brush.Text}"
+                      Data="F1 M836.84.049V106.54L805.282 0h-44.665v213h44.665V106.427l31.558 106.541h44.665V.048z M427.515 171.758V0h-44.664v212.984h103.151v-41.226z M26.913 0C12.05 0 0 12.053 0 26.915v63.236c0 6.66 3.687 12.767 9.566 15.87L72 138.995v32.763H44.665v-24.235H0v38.562C0 200.947 12.051 213 26.913 213h62.839c14.861 0 26.912-12.053 26.912-26.915v-63.187a18 18 0 0 0-9.55-15.87l-62.45-33.023V41.242H72v24.252h44.664V26.932C116.681 12.052 104.629 0 89.752 0z m219.263 0H129.512v41.242h35.991v171.742h44.681V41.242h35.992z m80.722 212.984h42.115L333.622 0H271.01l-35.391 212.984h42.115l6.854-41.242h35.456zm-35.456-82.468 10.882-65.461 10.882 65.461z M1011 41.242V0H895.277v.049h-.081v212.919h.081v.016H1011v-41.453h-71.139V126.91h54.118V86.074h-54.118V41.242z M630.245 26.915v159.153c0 14.863 12.051 26.916 26.912 26.916h62.839c14.862 0 26.913-12.053 26.913-26.916V26.915C746.909 12.053 734.874 0 719.996 0h-62.839c-14.861 0-26.912 12.053-26.912 26.915 m75.036 144.843h-33.409V41.242h33.409z M616.553 41.242V0h-116.86v41.242h66.705l-66.705 130.516V213h116.86v-41.242h-66.721z M616.553 171.758h-32.581V213h32.581z" />
+            </Canvas>
+        </Viewbox>
+
+        <StackPanel Width="340"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Margin="56,0,0,30">
+
+            <Grid>
+                <TextBlock Text="ВХОД В ЛАУНЧЕР"
+                           Style="{StaticResource Text.Eyebrow}"
+                           VerticalAlignment="Center" />
+
+                <Button Style="{StaticResource LinkButton}"
+                        Command="{Binding ReturnCommand}"
+                        HorizontalAlignment="Right"
+                        Margin="0,0,-6,0"
+                        ToolTip="Вернуться к сохранённому аккаунту"
+                        AutomationProperties.Name="{Binding ReturnName, StringFormat=Вернуться к аккаунту {0}}"
+                        Visibility="{Binding CanReturn, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding ReturnName, StringFormat=Назад к {0}}"
+                               MaxWidth="140"
+                               TextTrimming="CharacterEllipsis" />
+                </Button>
+            </Grid>
+
+            <TextBlock Text="Логин" Style="{StaticResource Text.Label}" Margin="2,16,0,6" />
+            <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding IsNotBusy}"
+                     AutomationProperties.Name="Логин" />
+
+            <TextBlock Text="Пароль" Style="{StaticResource Text.Label}" Margin="2,14,0,6" />
+            <PasswordBox x:Name="Password"
+                         IsEnabled="{Binding IsNotBusy}"
+                         PasswordChanged="Password_Changed"
+                         AutomationProperties.Name="Пароль" />
+
+            <Button Content="Войти"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding LoginCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    IsDefault="True"
+                    Margin="0,20,0,0" />
+
+            <!-- Индикатор загрузки занимает место всегда, чтобы форма не прыгала. -->
+            <ProgressBar Height="2"
+                         Margin="0,8,0,0"
+                         IsIndeterminate="{Binding IsBusy}" />
+
+            <Button Content="Войти через Steam"
+                    Style="{StaticResource SecondaryButton}"
+                    Command="{Binding SteamCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    Margin="0,12,0,0" />
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Content="Регистрация"
+                        Style="{StaticResource LinkButton}"
+                        Command="{Binding RegisterCommand}"
+                        HorizontalAlignment="Left" />
+                <Button Grid.Column="1"
+                        Content="Забыл пароль"
+                        Style="{StaticResource LinkButton}"
+                        Command="{Binding RestoreCommand}"
+                        HorizontalAlignment="Right" />
+            </Grid>
+
+            <Grid Margin="0,10,0,0" MinHeight="36">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Ellipse Width="6" Height="6" VerticalAlignment="Top" Margin="2,7,9,0">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="{StaticResource Brush.TextMuted}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="">
+                                    <Setter Property="Opacity" Value="0" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter Property="Fill" Value="{StaticResource Brush.Error}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+
+                <TextBlock Grid.Column="1"
+                           TextWrapping="Wrap"
+                           TextTrimming="None"
+                           AutomationProperties.LiveSetting="Polite">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Status}">
+                            <Setter Property="Text" Value="{Binding Status}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="">
+                                    <Setter Property="Text" Value="Введите логин и пароль" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Error}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</UserControl>
