@@ -17,3 +17,5 @@ SCXLauncher/
 
 Проект не собирается сам по себе: `SCXLauncher.csproj` ссылается на скрытые
 `Services/` и `MVVM/`, которые остаются в приватной части.
+
+https://youtu.be/PwkRKTheFq8?si=GPArDKpNfI-Eh2HR
