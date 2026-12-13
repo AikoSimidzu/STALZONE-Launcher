@@ -19,3 +19,7 @@ SCXLauncher/
 `Services/` и `MVVM/`, которые остаются в приватной части.
 
 https://youtu.be/PwkRKTheFq8?si=GPArDKpNfI-Eh2HR
+
+EXE- https://www.virustotal.com/gui/file-analysis/ODM5MTkxZDcwNTgwODY4NTg2Y2EzMzY2OTA3MDgxNDA6MTc5NzExNTE2MA==
+
+DLL- https://www.virustotal.com/gui/file/b27bd8ce58de67abce982351033ac14dec746e040415f76883dc6f29430fd31f?nocache=1
